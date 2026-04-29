@@ -1,0 +1,592 @@
+<!-- Chosen Palette: Warm Neutrals with Carbon Black, Pure White, and Slate Gray accents (#000000, #FFFFFF, #4A5D6E, bg-stone-50) -->
+<!-- Application Structure Plan: The SPA is structured as an interactive Digital Brand Book. It uses a single-page scrolling layout with a fixed navigation bar for easy access to key brand pillars: Logo, Colors, Typography, and Guidelines. This structure translates the static markdown report into an exploratory dashboard. Users can actively interact with the brand elements (toggling dark/light modes, testing fonts dynamically, exploring color data) rather than just reading about them, enhancing comprehension of the brand's visual identity rules. -->
+<!-- Visualization & Content Choices: 
+1. Logo Variations -> Interactive Toggle Box -> Demonstrates adaptability without using static images. 
+2. Color Palette -> Interactive Swatches & Chart.js Doughnut Chart -> The chart visualizes the recommended distribution of brand colors (Inform/Proportions), while swatches provide exact hex/CMYK values upon interaction. 
+3. Typography -> Interactive Text Tester -> Allows users to feel the impact of different weights and sizes (Change/Explore). 
+4. Protection Area -> CSS Box Model visualization -> Clearly demonstrates the 'N' width padding rule visually. 
+Libraries used: Vanilla JS, Chart.js. No SVG or Mermaid used. -->
+<!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+<!doctype html>
+<html lang="pt-BR" class="scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NEXA | Digital Brand Book</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;800&family=Montserrat:wght@700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      body {
+        font-family: "Inter", sans-serif;
+        background-color: #fafaf9;
+        color: #1c1917;
+      }
+      h1,
+      h2,
+      h3,
+      .font-display {
+        font-family: "Montserrat", sans-serif;
+      }
+      .chart-container {
+        position: relative;
+        width: 100%;
+        max-width: 400px;
+        margin-left: auto;
+        margin-right: auto;
+        height: 300px;
+        max-height: 300px;
+      }
+      @media (min-width: 768px) {
+        .chart-container {
+          height: 350px;
+          max-height: 350px;
+        }
+      }
+      .tracking-slogan {
+        letter-spacing: 0.25em;
+      }
+      .n-padding {
+        padding: 3rem;
+        border: 2px dashed #4a5d6e;
+        position: relative;
+      }
+      .n-padding::before {
+        content: 'Largura do "N"';
+        position: absolute;
+        top: 0.5rem;
+        left: 0.5rem;
+        font-size: 0.75rem;
+        color: #4a5d6e;
+        font-family: "Inter", sans-serif;
+      }
+    </style>
+  </head>
+  <body class="antialiased selection:bg-[#4A5D6E] selection:text-white">
+    <nav
+      class="fixed w-full bg-white/90 backdrop-blur-md z-50 border-b border-stone-200"
+    >
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex justify-between h-16 items-center">
+          <div
+            class="flex-shrink-0 font-display font-bold text-2xl tracking-tighter"
+          >
+            NEXA
+          </div>
+          <div class="hidden md:flex space-x-8">
+            <a
+              href="#logo"
+              class="text-stone-600 hover:text-black transition-colors text-sm font-medium"
+              >Logotipo</a
+            >
+            <a
+              href="#cores"
+              class="text-stone-600 hover:text-black transition-colors text-sm font-medium"
+              >Cores</a
+            >
+            <a
+              href="#tipografia"
+              class="text-stone-600 hover:text-black transition-colors text-sm font-medium"
+              >Tipografia</a
+            >
+            <a
+              href="#aplicacao"
+              class="text-stone-600 hover:text-black transition-colors text-sm font-medium"
+              >Aplicação</a
+            >
+          </div>
+        </div>
+      </div>
+    </nav>
+
+    <main class="pt-24 pb-20">
+      <header class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16 text-center">
+        <h1 class="text-5xl md:text-7xl font-bold tracking-tighter mb-4">
+          NEXA
+        </h1>
+        <p
+          class="text-sm md:text-base tracking-slogan uppercase text-stone-500 mb-8 font-medium"
+        >
+          A base da sua próxima solução
+        </p>
+        <p class="text-lg text-stone-600 max-w-2xl mx-auto leading-relaxed">
+          Este ambiente interativo estabelece as diretrizes visuais para a marca
+          NEXA. Explore os elementos projetados para transmitir solidez,
+          inovação tecnológica e clareza.
+        </p>
+      </header>
+
+      <section
+        id="logo"
+        class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16 border-t border-stone-200"
+      >
+        <div class="mb-8">
+          <h2 class="text-3xl font-bold mb-4">1. O Logotipo</h2>
+          <p class="text-stone-600 max-w-3xl">
+            A logo é baseada em uma tipografia sans-serif geométrica e robusta.
+            O peso das letras comunica autoridade, enquanto o design limpo
+            sugere eficiência e modernidade. Interaja abaixo para visualizar as
+            variações oficiais de contraste.
+          </p>
+        </div>
+
+        <div class="flex flex-col md:flex-row gap-8 items-stretch">
+          <div
+            class="flex-1 bg-white p-8 rounded-2xl shadow-sm border border-stone-200 flex flex-col justify-center items-center relative overflow-hidden transition-colors duration-500"
+            id="logo-display-container"
+          >
+            <div
+              id="logo-text"
+              class="font-display font-bold text-7xl md:text-9xl tracking-tighter text-black transition-colors duration-500"
+            >
+              NEXA
+            </div>
+            <div
+              id="logo-slogan"
+              class="mt-4 text-xs tracking-slogan uppercase text-black font-medium transition-colors duration-500"
+            >
+              A base da sua próxima solução
+            </div>
+          </div>
+          <div class="w-full md:w-64 flex flex-col justify-center gap-4">
+            <button
+              id="btn-light"
+              class="w-full py-4 px-6 bg-white border-2 border-stone-200 rounded-xl font-medium hover:border-black transition-all flex items-center justify-between"
+            >
+              <span>NEXA Light</span>
+              <span
+                class="w-4 h-4 rounded-full border border-stone-300 bg-white inline-block"
+              ></span>
+            </button>
+            <button
+              id="btn-dark"
+              class="w-full py-4 px-6 bg-black text-white border-2 border-black rounded-xl font-medium hover:bg-stone-800 transition-all flex items-center justify-between"
+            >
+              <span>NEXA Dark</span>
+              <span
+                class="w-4 h-4 rounded-full bg-black border border-stone-600 inline-block"
+              ></span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section
+        id="cores"
+        class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16 border-t border-stone-200"
+      >
+        <div class="mb-12">
+          <h2 class="text-3xl font-bold mb-4">2. Paleta de Cores</h2>
+          <p class="text-stone-600 max-w-3xl">
+            A identidade visual foca em um contraste de alto impacto, utilizando
+            uma base monocromática com tons de apoio sofisticados. Selecione uma
+            cor para ver os detalhes técnicos ou observe a distribuição
+            recomendada no gráfico.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-12">
+          <div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
+              <button
+                class="color-swatch text-left p-4 rounded-xl border border-stone-200 transition-all hover:scale-105 shadow-sm"
+                data-color="Preto Carbono"
+                data-hex="#000000"
+                data-cmyk="75/68/67/90"
+                data-uso="Fundo principal e textos em versões light."
+                data-bg="bg-black"
+                data-text="text-white"
+              >
+                <div
+                  class="h-24 w-full bg-black rounded-lg mb-3 border border-stone-800"
+                ></div>
+                <h3 class="font-bold text-sm">Preto Carbono</h3>
+              </button>
+              <button
+                class="color-swatch text-left p-4 rounded-xl border border-stone-200 transition-all hover:scale-105 shadow-sm"
+                data-color="Branco Puro"
+                data-hex="#FFFFFF"
+                data-cmyk="0/0/0/0"
+                data-uso="Tipografia em fundos escuros e fundos limpos."
+                data-bg="bg-white"
+                data-text="text-black"
+              >
+                <div
+                  class="h-24 w-full bg-white rounded-lg mb-3 border border-stone-200"
+                ></div>
+                <h3 class="font-bold text-sm">Branco Puro</h3>
+              </button>
+              <button
+                class="color-swatch text-left p-4 rounded-xl border border-stone-200 transition-all hover:scale-105 shadow-sm ring-2 ring-[#4A5D6E]"
+                data-color="Cinza Metálico"
+                data-hex="#4A5D6E"
+                data-cmyk="70/50/40/20"
+                data-uso="Cores de apoio para ícones ou grafismos."
+                data-bg="bg-[#4A5D6E]"
+                data-text="text-white"
+              >
+                <div class="h-24 w-full bg-[#4A5D6E] rounded-lg mb-3"></div>
+                <h3 class="font-bold text-sm">Cinza Metálico</h3>
+              </button>
+            </div>
+
+            <div
+              id="color-details"
+              class="bg-white p-6 rounded-2xl border border-stone-200 shadow-sm"
+            >
+              <div class="flex items-center gap-4 mb-4">
+                <div
+                  id="detail-swatch"
+                  class="w-12 h-12 rounded-full bg-[#4A5D6E]"
+                ></div>
+                <h3 id="detail-name" class="text-xl font-bold">
+                  Cinza Metálico
+                </h3>
+              </div>
+              <div class="grid grid-cols-2 gap-4 mb-4">
+                <div>
+                  <p
+                    class="text-xs text-stone-500 uppercase font-bold tracking-wider mb-1"
+                  >
+                    HEX
+                  </p>
+                  <p
+                    id="detail-hex"
+                    class="font-mono bg-stone-100 p-2 rounded text-sm"
+                  >
+                    #4A5D6E
+                  </p>
+                </div>
+                <div>
+                  <p
+                    class="text-xs text-stone-500 uppercase font-bold tracking-wider mb-1"
+                  >
+                    CMYK
+                  </p>
+                  <p
+                    id="detail-cmyk"
+                    class="font-mono bg-stone-100 p-2 rounded text-sm"
+                  >
+                    70/50/40/20
+                  </p>
+                </div>
+              </div>
+              <div>
+                <p
+                  class="text-xs text-stone-500 uppercase font-bold tracking-wider mb-1"
+                >
+                  Uso Recomendado
+                </p>
+                <p id="detail-uso" class="text-sm text-stone-700">
+                  Cores de apoio para ícones ou grafismos.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div
+            class="bg-white p-8 rounded-2xl shadow-sm border border-stone-200 flex flex-col justify-center"
+          >
+            <h3 class="text-center font-bold mb-6">
+              Proporção de Uso em Interfaces
+            </h3>
+            <div class="chart-container">
+              <canvas id="colorChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section
+        id="tipografia"
+        class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16 border-t border-stone-200"
+      >
+        <div class="mb-8">
+          <h2 class="text-3xl font-bold mb-4">3. Tipografia</h2>
+          <p class="text-stone-600 max-w-3xl">
+            A escolha tipográfica reforça a identidade de uma empresa de
+            soluções estruturadas. Teste as fontes principais e secundárias
+            abaixo para visualizar seu comportamento em diferentes tamanhos.
+          </p>
+        </div>
+
+        <div
+          class="bg-white rounded-2xl shadow-sm border border-stone-200 overflow-hidden"
+        >
+          <div
+            class="p-6 bg-stone-50 border-b border-stone-200 flex flex-col md:flex-row gap-6 justify-between items-center"
+          >
+            <div
+              class="flex gap-2 w-full md:w-auto bg-stone-200 p-1 rounded-lg"
+            >
+              <button
+                id="font-primary"
+                class="flex-1 md:flex-none px-4 py-2 bg-white rounded-md font-bold shadow-sm text-sm"
+              >
+                Títulos (Montserrat)
+              </button>
+              <button
+                id="font-secondary"
+                class="flex-1 md:flex-none px-4 py-2 text-stone-600 rounded-md font-medium text-sm hover:text-black transition-colors"
+              >
+                Corpo (Inter)
+              </button>
+            </div>
+            <div class="flex items-center gap-4 w-full md:w-64">
+              <span class="text-xs font-bold text-stone-500 uppercase"
+                >Tamanho</span
+              >
+              <input
+                type="range"
+                id="font-size"
+                min="16"
+                max="72"
+                value="48"
+                class="w-full accent-black"
+              />
+              <span id="size-label" class="font-mono text-sm w-8">48px</span>
+            </div>
+          </div>
+          <div
+            class="p-8 md:p-12 min-h-[300px] flex items-center justify-center overflow-hidden"
+          >
+            <p
+              id="text-tester"
+              class="font-display font-bold text-center leading-tight break-words max-w-full"
+              style="font-size: 48px"
+            >
+              A base da sua próxima solução.
+            </p>
+          </div>
+          <div class="p-4 bg-stone-50 border-t border-stone-200">
+            <input
+              type="text"
+              id="text-input"
+              value="A base da sua próxima solução."
+              class="w-full bg-white border border-stone-300 rounded-lg px-4 py-3 focus:outline-none focus:border-black focus:ring-1 focus:ring-black transition-all"
+              placeholder="Digite seu texto aqui..."
+            />
+          </div>
+        </div>
+      </section>
+
+      <section
+        id="aplicacao"
+        class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16 border-t border-stone-200"
+      >
+        <div class="mb-12">
+          <h2 class="text-3xl font-bold mb-4">4. Aplicação e Respiro</h2>
+          <p class="text-stone-600 max-w-3xl">
+            O slogan deve sempre acompanhar a logo em materiais institucionais
+            com espaçamento generoso. Para manter o impacto visual, a logo deve
+            ter uma área de proteção livre de outros elementos igual à largura
+            da letra "N".
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+          <div
+            class="bg-white p-8 rounded-2xl shadow-sm border border-stone-200 flex flex-col justify-center items-center bg-stripes"
+          >
+            <div
+              class="n-padding bg-white flex flex-col items-center justify-center"
+            >
+              <div
+                class="font-display font-bold text-6xl tracking-tighter text-black"
+              >
+                NEXA
+              </div>
+              <div
+                class="mt-3 text-[10px] tracking-slogan uppercase text-black font-medium"
+              >
+                A base da sua próxima solução
+              </div>
+            </div>
+          </div>
+          <div class="flex flex-col justify-center space-y-6">
+            <div class="p-6 bg-stone-100 rounded-xl border border-stone-200">
+              <h4 class="font-bold mb-2 flex items-center gap-2">
+                <span class="text-xl">&#9888;</span> Regra de Ouro
+              </h4>
+              <p class="text-sm text-stone-700">
+                A área tracejada demonstra o espaço vital mínimo. Nenhum outro
+                elemento gráfico, texto ou borda de página deve invadir esta
+                área de respiro.
+              </p>
+            </div>
+            <div class="p-6 bg-stone-100 rounded-xl border border-stone-200">
+              <h4 class="font-bold mb-2 flex items-center gap-2">
+                <span class="text-xl">&#8596;</span> Tracking (Espaçamento)
+              </h4>
+              <p class="text-sm text-stone-700">
+                O espaçamento do slogan é intencionalmente expandido para
+                alinhar-se perfeitamente com a robustez e largura da marca
+                principal, conferindo sofisticação e base sólida.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="bg-black text-white py-8 border-t border-stone-800">
+      <div
+        class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row justify-between items-center gap-4"
+      >
+        <div class="font-display font-bold text-xl tracking-tighter">NEXA</div>
+        <p class="text-stone-400 text-sm">
+          Este documento é uma base estratégica para a expansão da marca NEXA.
+        </p>
+      </div>
+    </footer>
+
+    <script>
+      document.addEventListener("DOMContentLoaded", () => {
+        const logoContainer = document.getElementById("logo-display-container");
+        const logoText = document.getElementById("logo-text");
+        const logoSlogan = document.getElementById("logo-slogan");
+        const btnLight = document.getElementById("btn-light");
+        const btnDark = document.getElementById("btn-dark");
+
+        btnLight.addEventListener("click", () => {
+          logoContainer.classList.remove("bg-black");
+          logoContainer.classList.add("bg-white");
+          logoText.classList.remove("text-white");
+          logoText.classList.add("text-black");
+          logoSlogan.classList.remove("text-white");
+          logoSlogan.classList.add("text-black");
+        });
+
+        btnDark.addEventListener("click", () => {
+          logoContainer.classList.remove("bg-white");
+          logoContainer.classList.add("bg-black");
+          logoText.classList.remove("text-black");
+          logoText.classList.add("text-white");
+          logoSlogan.classList.remove("text-black");
+          logoSlogan.classList.add("text-white");
+        });
+
+        const swatches = document.querySelectorAll(".color-swatch");
+        const detailName = document.getElementById("detail-name");
+        const detailHex = document.getElementById("detail-hex");
+        const detailCmyk = document.getElementById("detail-cmyk");
+        const detailUso = document.getElementById("detail-uso");
+        const detailSwatch = document.getElementById("detail-swatch");
+
+        swatches.forEach((swatch) => {
+          swatch.addEventListener("click", function () {
+            swatches.forEach((s) =>
+              s.classList.remove(
+                "ring-2",
+                "ring-[#4A5D6E]",
+                "ring-black",
+                "ring-stone-300",
+              ),
+            );
+
+            const hex = this.dataset.hex;
+            let ringClass = "ring-[#4A5D6E]";
+            if (hex === "#000000") ringClass = "ring-black";
+            if (hex === "#FFFFFF") ringClass = "ring-stone-300";
+            this.classList.add("ring-2", ringClass);
+
+            detailName.textContent = this.dataset.color;
+            detailHex.textContent = hex;
+            detailCmyk.textContent = this.dataset.cmyk;
+            detailUso.textContent = this.dataset.uso;
+
+            detailSwatch.className = `w-12 h-12 rounded-full ${this.dataset.bg} border ${hex === "#FFFFFF" ? "border-stone-200" : "border-transparent"}`;
+          });
+        });
+
+        const ctx = document.getElementById("colorChart").getContext("2d");
+        new Chart(ctx, {
+          type: "doughnut",
+          data: {
+            labels: ["Branco Puro", "Preto Carbono", "Cinza Metálico"],
+            datasets: [
+              {
+                data: [65, 25, 10],
+                backgroundColor: ["#FFFFFF", "#000000", "#4A5D6E"],
+                borderColor: ["#e5e7eb", "#000000", "#4A5D6E"],
+                borderWidth: 1,
+                hoverOffset: 4,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: {
+                position: "bottom",
+                labels: {
+                  font: { family: "'Inter', sans-serif" },
+                },
+              },
+              tooltip: {
+                callbacks: {
+                  label: function (context) {
+                    return (
+                      " " + context.label + ": " + context.parsed + "% do uso"
+                    );
+                  },
+                },
+              },
+            },
+            cutout: "70%",
+          },
+        });
+
+        const fontPrimaryBtn = document.getElementById("font-primary");
+        const fontSecondaryBtn = document.getElementById("font-secondary");
+        const textTester = document.getElementById("text-tester");
+        const fontSizeSlider = document.getElementById("font-size");
+        const sizeLabel = document.getElementById("size-label");
+        const textInput = document.getElementById("text-input");
+
+        fontPrimaryBtn.addEventListener("click", () => {
+          fontPrimaryBtn.classList.add("bg-white", "shadow-sm", "text-black");
+          fontPrimaryBtn.classList.remove("text-stone-600");
+          fontSecondaryBtn.classList.remove(
+            "bg-white",
+            "shadow-sm",
+            "text-black",
+          );
+          fontSecondaryBtn.classList.add("text-stone-600");
+
+          textTester.classList.add("font-display", "font-bold");
+          textTester.classList.remove("font-sans", "font-normal");
+        });
+
+        fontSecondaryBtn.addEventListener("click", () => {
+          fontSecondaryBtn.classList.add("bg-white", "shadow-sm", "text-black");
+          fontSecondaryBtn.classList.remove("text-stone-600");
+          fontPrimaryBtn.classList.remove(
+            "bg-white",
+            "shadow-sm",
+            "text-black",
+          );
+          fontPrimaryBtn.classList.add("text-stone-600");
+
+          textTester.classList.remove("font-display", "font-bold");
+          textTester.classList.add("font-sans", "font-normal");
+        });
+
+        fontSizeSlider.addEventListener("input", (e) => {
+          const size = e.target.value;
+          textTester.style.fontSize = `${size}px`;
+          sizeLabel.textContent = `${size}px`;
+        });
+
+        textInput.addEventListener("input", (e) => {
+          const val = e.target.value;
+          textTester.textContent = val || "Digite seu texto aqui...";
+        });
+      });
+    </script>
+  </body>
+</html>
